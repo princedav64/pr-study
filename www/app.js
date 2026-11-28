@@ -266,6 +266,18 @@
     historyTimeline: document.getElementById("historyTimeline"),
     historyEmpty: document.getElementById("historyEmpty"),
 
+    backupModal: document.getElementById("backupModal"),
+    backupModalTitle: document.getElementById("backupModalTitle"),
+    closeBackupModalBtn: document.getElementById("closeBackupModalBtn"),
+    modalExportView: document.getElementById("modalExportView"),
+    modalImportView: document.getElementById("modalImportView"),
+    modalShareFileBtn: document.getElementById("modalShareFileBtn"),
+    modalCopyJsonBtn: document.getElementById("modalCopyJsonBtn"),
+    exportJsonPreview: document.getElementById("exportJsonPreview"),
+    modalPickFileBtn: document.getElementById("modalPickFileBtn"),
+    importJsonTextarea: document.getElementById("importJsonTextarea"),
+    modalRestoreTextBtn: document.getElementById("modalRestoreTextBtn"),
+
     toast: document.getElementById("toast")
   };
 
@@ -1096,38 +1108,129 @@
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
-  function exportBackup() {
-    const blob = new Blob(
-      [JSON.stringify({ app: "NEET 1-4-7 Tracker", exportedAt: new Date().toISOString(), data: state }, null, 2)],
-      { type: "application/json" }
+  function getBackupJsonString() {
+    return JSON.stringify(
+      { app: "NEET 1-4-7 Tracker", exportedAt: new Date().toISOString(), data: state },
+      null,
+      2
     );
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `neet-147-backup-${getTodayStr()}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    showToast("Backup exported.");
+  }
+
+  function openBackupModal(mode) {
+    const isExport = mode === "export";
+    els.backupModalTitle.textContent = isExport ? "Export Backup" : "Import Backup";
+    els.modalExportView.hidden = !isExport;
+    els.modalImportView.hidden = isExport;
+    if (isExport) {
+      els.exportJsonPreview.value = getBackupJsonString();
+    } else {
+      els.importJsonTextarea.value = "";
+    }
+    els.backupModal.hidden = false;
+  }
+
+  function closeBackupModal() {
+    els.backupModal.hidden = true;
+  }
+
+  async function shareOrDownloadBackupFile() {
+    const jsonStr = getBackupJsonString();
+    const filename = `neet-147-backup-${getTodayStr()}.json`;
+
+    // 1. Native Capacitor Android Filesystem + Share
+    const Cap = window.Capacitor;
+    const Plugins = Cap && Cap.Plugins ? Cap.Plugins : null;
+    if (Plugins && Plugins.Filesystem && Plugins.Share) {
+      try {
+        const writeRes = await Plugins.Filesystem.writeFile({
+          path: filename,
+          data: jsonStr,
+          directory: "CACHE",
+          encoding: "utf8"
+        });
+        await Plugins.Share.share({
+          title: "NEET 1-4-7 Tracker Backup",
+          text: "NEET Study & 1-4-7 Revision Tracker JSON Backup",
+          url: writeRes.uri,
+          dialogTitle: "Save or Share Backup (.json)"
+        });
+        showToast("Backup ready to save/share!");
+        return;
+      } catch (err) {
+        if (err && String(err).toLowerCase().includes("cancel")) return;
+      }
+    }
+
+    // 2. Web Share API with File (modern mobile browsers)
+    try {
+      const file = new File([jsonStr], filename, { type: "application/json" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: filename, files: [file] });
+        showToast("Backup shared!");
+        return;
+      }
+    } catch {}
+
+    // 3. Standard browser download fallback
+    try {
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Backup downloaded!");
+    } catch {
+      showToast("Tap 'Copy Backup Code' to save your backup.");
+    }
+  }
+
+  async function copyBackupJson() {
+    const jsonStr = getBackupJsonString();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(jsonStr);
+      } else {
+        els.exportJsonPreview.focus();
+        els.exportJsonPreview.select();
+        document.execCommand("copy");
+      }
+      showToast("Backup code copied! Paste in Notes or WhatsApp.");
+    } catch {
+      els.exportJsonPreview.focus();
+      els.exportJsonPreview.select();
+      showToast("Select and copy the code from the box.");
+    }
+  }
+
+  function restoreFromJsonString(rawText) {
+    try {
+      const trimmed = String(rawText || "").trim();
+      if (!trimmed) {
+        showToast("Please choose a file or paste backup code first.");
+        return;
+      }
+      const parsed = JSON.parse(trimmed);
+      const incoming = parsed && parsed.data ? parsed.data : parsed;
+      if (!incoming || typeof incoming !== "object") throw new Error("Invalid");
+      state = normalizeState(incoming);
+      saveState();
+      renderAll();
+      closeBackupModal();
+      showToast("Backup restored successfully!");
+    } catch {
+      showToast("Invalid JSON backup — please check the file or code.");
+    }
   }
 
   function importBackup(file) {
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const parsed = JSON.parse(String(reader.result));
-        const incoming = parsed && parsed.data ? parsed.data : parsed;
-        if (!incoming || typeof incoming !== "object") throw new Error();
-        state = normalizeState(incoming);
-        saveState();
-        renderAll();
-        showToast("Backup imported!");
-      } catch {
-        showToast("Invalid JSON backup file.");
-      }
-    };
+    reader.onload = () => restoreFromJsonString(reader.result);
+    reader.onerror = () => showToast("Could not read file. Try pasting the backup code.");
     reader.readAsText(file);
   }
 
@@ -1158,8 +1261,18 @@
       applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
     });
 
-    els.exportBtn.addEventListener("click", exportBackup);
-    els.importBtn.addEventListener("click", () => els.importFileInput.click());
+    els.exportBtn.addEventListener("click", () => openBackupModal("export"));
+    els.importBtn.addEventListener("click", () => openBackupModal("import"));
+    els.closeBackupModalBtn.addEventListener("click", closeBackupModal);
+    els.backupModal.addEventListener("click", (e) => {
+      if (e.target === els.backupModal) closeBackupModal();
+    });
+    els.modalShareFileBtn.addEventListener("click", shareOrDownloadBackupFile);
+    els.modalCopyJsonBtn.addEventListener("click", copyBackupJson);
+    els.modalPickFileBtn.addEventListener("click", () => els.importFileInput.click());
+    els.modalRestoreTextBtn.addEventListener("click", () => {
+      restoreFromJsonString(els.importJsonTextarea.value);
+    });
     els.importFileInput.addEventListener("change", (e) => {
       importBackup(e.target.files[0]);
       e.target.value = "";

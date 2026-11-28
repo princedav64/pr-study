@@ -6,6 +6,7 @@
   <title>NEET 1·4·7 Tracker</title>
   <meta name="description" content="Clean YouTube-style NEET UG study target planner, hours tracker, 1-4-7 revision scheduler, calendar, and study history." />
   <meta name="theme-color" content="#0f0f0f" />
+  <link rel="icon" type="image/png" href="logo.png" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -18,22 +19,22 @@
         </svg>
       </button>
       <div class="yt-brand">
-        <span class="yt-logo-pill" aria-hidden="true">▶</span>
+        <img src="logo.png" alt="NEET 1·4·7 Logo" class="yt-logo-img" />
         <span class="yt-brand-name">NEET 1·4·7</span>
       </div>
     </div>
 
     <div class="yt-topbar-right">
-      <button type="button" class="yt-action-chip" id="exportBtn" title="Export Backup (.json)">Export</button>
-      <button type="button" class="yt-action-chip" id="importBtn" title="Import Backup (.json)">Import</button>
-      <input type="file" id="importFileInput" accept="application/json,.json" hidden />
+      <button type="button" class="yt-action-chip" id="exportBtn" title="Export Backup">Export</button>
+      <button type="button" class="yt-action-chip" id="importBtn" title="Import Backup">Import</button>
+      <input type="file" id="importFileInput" accept="*/*" hidden />
       <button type="button" class="yt-icon-btn" id="themeToggleBtn" title="Toggle Dark / Light Mode" aria-label="Toggle theme">
         <span id="themeIcon" aria-hidden="true">☀</span>
       </button>
     </div>
   </header>
 
-  <!-- Mobile Top Navigation Bar (Shown directly under header on mobile, NOT at bottom) -->
+  <!-- Mobile Top Navigation Bar -->
   <nav class="mobile-top-nav" aria-label="Mobile navigation">
     <button type="button" class="mob-nav-btn active" data-section="home">Home</button>
     <button type="button" class="mob-nav-btn" data-section="plan">Plan</button>
@@ -77,11 +78,8 @@
 
     <!-- Main Content -->
     <main class="yt-main">
-      <!-- ==================================================================
-           1. HOME — DATE SWITCHER + HOURS (DECIDED / ACTUAL) + TARGETS + REVISIONS
-           ================================================================== -->
+      <!-- 1. HOME -->
       <section class="page-section" id="section-home" aria-label="Home">
-        <!-- Home Top Bar: Date Switcher + Hours Decided & Actual Completed -->
         <div class="home-top-strip">
           <div class="yt-card home-date-card">
             <div class="home-date-controls">
@@ -115,7 +113,6 @@
           </div>
         </div>
 
-        <!-- Two Clean Panels: Left = Targets | Right = Revisions -->
         <div class="home-grid">
           <div class="yt-card">
             <div class="yt-card-head">
@@ -147,11 +144,8 @@
         </div>
       </section>
 
-      <!-- ==================================================================
-           2. PLAN — DATE + HOURS + SUBJECT PICKER (BOT / ZOO / CHE / PHY / OTHER)
-           ================================================================== -->
+      <!-- 2. PLAN -->
       <section class="page-section" id="section-plan" hidden aria-label="Plan Targets">
-        <!-- Step 1: Date Picker -->
         <div class="plan-top-bar">
           <div class="chip-row" role="group" aria-label="Select date to plan">
             <button type="button" class="yt-chip active" id="btnDateToday">Today</button>
@@ -162,9 +156,7 @@
         </div>
 
         <div class="plan-layout">
-          <!-- Left Column: Hours + Subject-Based Chapter/Task Picker -->
           <div class="plan-col">
-            <!-- Step 2: Study Hours -->
             <div class="yt-card">
               <div class="yt-card-head">
                 <h2 class="yt-card-title">Decide Study Hours</h2>
@@ -188,7 +180,6 @@
               </div>
             </div>
 
-            <!-- Step 3: Subject Selector -> Only selected subject's syllabus appears -->
             <div class="yt-card">
               <div class="yt-card-head">
                 <h2 class="yt-card-title">Add Targets by Subject</h2>
@@ -203,12 +194,10 @@
                 <button type="button" class="subj-pick-btn" data-subj="other">Other</button>
               </div>
 
-              <!-- Prompt when no subject is selected yet -->
               <p class="empty-msg" id="subjectPromptMsg">
                 Select <strong>Botany</strong>, <strong>Zoology</strong>, <strong>Chemistry</strong>, <strong>Physics</strong>, or <strong>Other</strong> above to pick what to study on this date.
               </p>
 
-              <!-- Shown when Botany / Zoology / Chemistry / Physics is selected -->
               <div id="subjectChaptersPanel" hidden>
                 <div class="inline-row" style="margin-top: 12px;">
                   <input type="search" id="subjectSearchInput" class="yt-input" placeholder="Search chapter..." autocomplete="off" />
@@ -216,7 +205,6 @@
                 <div id="subjectChaptersList" class="subject-chapter-list"></div>
               </div>
 
-              <!-- Shown when Other is selected -->
               <div id="otherTargetPanel" hidden>
                 <form class="inline-row" id="addOtherTargetForm" style="margin-top: 12px; margin-bottom: 0;">
                   <input type="text" id="newOtherTargetInput" class="yt-input" placeholder="e.g. Mock Test Analysis, 100 PYQs, Formula Revision..." autocomplete="off" maxlength="140" />
@@ -226,7 +214,6 @@
             </div>
           </div>
 
-          <!-- Right Column: Summary of Targets Planned for Selected Date -->
           <div class="yt-card">
             <div class="yt-card-head">
               <h2 class="yt-card-title">Planned for <span id="plannerTargetDateHeading">Today</span></h2>
@@ -241,9 +228,7 @@
         </div>
       </section>
 
-      <!-- ==================================================================
-           3. CALENDAR — SELECT ANY DATE TO VIEW ON HOME OR PLAN
-           ================================================================== -->
+      <!-- 3. CALENDAR -->
       <section class="page-section" id="section-calendar" hidden aria-label="Calendar">
         <div class="plan-top-bar">
           <div class="chip-row">
@@ -278,11 +263,8 @@
         </div>
       </section>
 
-      <!-- ==================================================================
-           4. HISTORY — PAST STUDY LOG (HOURS, COMPLETED CHAPTERS & REVISIONS)
-           ================================================================== -->
+      <!-- 4. HISTORY -->
       <section class="page-section" id="section-history" hidden aria-label="Study History">
-        <!-- Stats Summary -->
         <div class="history-stats">
           <div class="yt-card stat-box">
             <span class="mini-label">Days Studied</span>
@@ -302,7 +284,6 @@
           </div>
         </div>
 
-        <!-- Subject Progress Bars -->
         <div class="yt-card" style="margin-bottom: 16px;">
           <div class="subj-bars">
             <div class="subj-bar-item">
@@ -320,7 +301,6 @@
           </div>
         </div>
 
-        <!-- Filters & Search -->
         <div class="plan-top-bar">
           <div class="chip-row" id="historyRangeRow">
             <button type="button" class="yt-chip active" data-range="all">All Time</button>
@@ -330,13 +310,42 @@
           <input type="search" id="historySearchInput" class="yt-input hist-search" placeholder="Search what you studied..." autocomplete="off" />
         </div>
 
-        <!-- Timeline -->
         <div id="historyTimeline" class="history-timeline"></div>
         <div class="yt-card" id="historyEmpty" hidden>
           <p class="empty-msg">No study history logged yet. Complete targets or log hours on Home to build your history.</p>
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- Android-Friendly Backup / Restore Modal -->
+  <div class="modal-backdrop" id="backupModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
+      <div class="yt-card-head">
+        <h2 class="yt-card-title" id="backupModalTitle">Backup &amp; Restore</h2>
+        <button type="button" class="del-x" id="closeBackupModalBtn" aria-label="Close">×</button>
+      </div>
+
+      <!-- Export View -->
+      <div id="modalExportView">
+        <p class="modal-desc">Save your backup as a <code>.json</code> file (opens Android Share/Save menu) or copy the backup code to Notes/WhatsApp.</p>
+        <div class="modal-btn-row">
+          <button type="button" class="yt-btn primary" id="modalShareFileBtn">Share / Save .json File</button>
+          <button type="button" class="yt-btn" id="modalCopyJsonBtn">Copy Backup Code</button>
+        </div>
+        <textarea id="exportJsonPreview" class="modal-textarea" readonly rows="5" aria-label="Backup JSON code"></textarea>
+      </div>
+
+      <!-- Import View -->
+      <div id="modalImportView" hidden>
+        <p class="modal-desc">Choose a saved <code>.json</code> backup file from your phone, or paste your copied backup code below.</p>
+        <div class="modal-btn-row">
+          <button type="button" class="yt-btn primary" id="modalPickFileBtn">Choose .json File</button>
+        </div>
+        <textarea id="importJsonTextarea" class="modal-textarea" rows="5" placeholder="Or paste your backup JSON code here..."></textarea>
+        <button type="button" class="yt-btn primary full-w" id="modalRestoreTextBtn">Restore from Pasted Code</button>
+      </div>
+    </div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>

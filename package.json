@@ -1,6 +1,6 @@
 {
   "name": "neet-147-tracker",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "NEET Study & 1-4-7 Revision Tracker — Offline Android App powered by Capacitor",
   "private": true,
   "scripts": {
@@ -11,7 +11,9 @@
   },
   "dependencies": {
     "@capacitor/android": "^6.1.2",
-    "@capacitor/core": "^6.1.2"
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/filesystem": "^6.0.1",
+    "@capacitor/share": "^6.0.2"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.1.2"
