@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>NEET 1·4·7 Tracker</title>
+  <meta name="description" content="Clean YouTube-style NEET UG study target planner, hours tracker, 1-4-7 revision scheduler, calendar, and study history." />
+  <meta name="theme-color" content="#0f0f0f" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Sticky Top App Bar -->
+  <header class="yt-topbar">
+    <div class="yt-topbar-left">
+      <button type="button" class="yt-icon-btn desktop-only" id="sidebarToggleBtn" aria-label="Toggle sidebar" title="Menu">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+          <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/>
+        </svg>
+      </button>
+      <div class="yt-brand">
+        <span class="yt-logo-pill" aria-hidden="true">▶</span>
+        <span class="yt-brand-name">NEET 1·4·7</span>
+      </div>
+    </div>
+
+    <div class="yt-topbar-right">
+      <button type="button" class="yt-action-chip" id="exportBtn" title="Export Backup (.json)">Export</button>
+      <button type="button" class="yt-action-chip" id="importBtn" title="Import Backup (.json)">Import</button>
+      <input type="file" id="importFileInput" accept="application/json,.json" hidden />
+      <button type="button" class="yt-icon-btn" id="themeToggleBtn" title="Toggle Dark / Light Mode" aria-label="Toggle theme">
+        <span id="themeIcon" aria-hidden="true">☀</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Top Navigation Bar (Shown directly under header on mobile, NOT at bottom) -->
+  <nav class="mobile-top-nav" aria-label="Mobile navigation">
+    <button type="button" class="mob-nav-btn active" data-section="home">Home</button>
+    <button type="button" class="mob-nav-btn" data-section="plan">Plan</button>
+    <button type="button" class="mob-nav-btn" data-section="calendar">Calendar</button>
+    <button type="button" class="mob-nav-btn" data-section="history">History</button>
+  </nav>
+
+  <!-- Desktop Shell: Left Sidebar + Main Content -->
+  <div class="yt-layout" id="appLayout">
+    <aside class="yt-sidebar" aria-label="Main navigation">
+      <nav class="yt-nav">
+        <button type="button" class="yt-nav-item active" data-section="home" aria-current="page">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true">
+            <path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/>
+          </svg>
+          <span>Home</span>
+        </button>
+
+        <button type="button" class="yt-nav-item" data-section="plan">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true">
+            <path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/>
+          </svg>
+          <span>Plan</span>
+        </button>
+
+        <button type="button" class="yt-nav-item" data-section="calendar">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true">
+            <path d="M7 2v2H5a2 2 0 00-2 2v13a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2h-2V2h-2v2H9V2H7zm12 7H5v10h14V9z"/>
+          </svg>
+          <span>Calendar</span>
+        </button>
+
+        <button type="button" class="yt-nav-item" data-section="history">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true">
+            <path d="M13 3a9 9 0 00-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 117 7 6.96 6.96 0 01-4.95-2.05l-1.42 1.42A8.96 8.96 0 0013 21a9 9 0 000-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/>
+          </svg>
+          <span>History</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="yt-main">
+      <!-- ==================================================================
+           1. HOME — DATE SWITCHER + HOURS (DECIDED / ACTUAL) + TARGETS + REVISIONS
+           ================================================================== -->
+      <section class="page-section" id="section-home" aria-label="Home">
+        <!-- Home Top Bar: Date Switcher + Hours Decided & Actual Completed -->
+        <div class="home-top-strip">
+          <div class="yt-card home-date-card">
+            <div class="home-date-controls">
+              <button type="button" class="yt-chip icon-chip" id="homePrevDayBtn" aria-label="Previous day">‹</button>
+              <input type="date" id="homeDatePicker" class="yt-date-input" aria-label="Select date to view on Home" />
+              <button type="button" class="yt-chip icon-chip" id="homeNextDayBtn" aria-label="Next day">›</button>
+              <button type="button" class="yt-chip" id="homeTodayBtn">Today</button>
+            </div>
+            <div class="home-date-meta" id="homeDateHeading">Today</div>
+          </div>
+
+          <div class="yt-card home-hours-card">
+            <div class="hours-split-top">
+              <div>
+                <span class="mini-label">Decided Hours</span>
+                <div class="hours-big" id="homeDecidedHours">Not set</div>
+              </div>
+              <div class="hours-actual-wrap">
+                <label class="mini-label" for="homeActualInput">Actual Completed</label>
+                <div class="actual-input-row">
+                  <input type="number" id="homeActualInput" class="yt-input tiny" min="0" max="24" step="0.5" placeholder="0" inputmode="decimal" />
+                  <button type="button" class="yt-btn sm primary" id="homeSaveActualBtn">Save</button>
+                </div>
+              </div>
+            </div>
+
+            <label class="hours-tick-inline" for="homeHoursCheckbox" id="homeHoursTickRow">
+              <input type="checkbox" id="homeHoursCheckbox" class="yt-checkbox" />
+              <span id="homeHoursTickLabel">Mark decided study hours completed</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Two Clean Panels: Left = Targets | Right = Revisions -->
+        <div class="home-grid">
+          <div class="yt-card">
+            <div class="yt-card-head">
+              <h2 class="yt-card-title" id="homeTargetsTitle">Today's Targets</h2>
+              <span class="yt-counter" id="homeTargetCounter">0 / 0</span>
+            </div>
+            <ul class="check-list" id="homeTargetList"></ul>
+            <p class="empty-msg" id="homeTargetEmpty" hidden>
+              No targets set for this date. Open <strong>Plan</strong> to add targets.
+            </p>
+          </div>
+
+          <div class="yt-card">
+            <div class="yt-card-head">
+              <h2 class="yt-card-title" id="homeRevTitle">Today's Revisions</h2>
+              <span class="yt-counter" id="homeRevCounter">0 due</span>
+            </div>
+
+            <div class="overdue-wrap" id="overdueWrap" hidden>
+              <div class="overdue-label">Overdue</div>
+              <ul class="check-list" id="overdueList"></ul>
+            </div>
+
+            <ul class="check-list" id="dueTodayList"></ul>
+            <p class="empty-msg" id="dueTodayEmpty" hidden>
+              No revisions due on this date.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           2. PLAN — DATE + HOURS + SUBJECT PICKER (BOT / ZOO / CHE / PHY / OTHER)
+           ================================================================== -->
+      <section class="page-section" id="section-plan" hidden aria-label="Plan Targets">
+        <!-- Step 1: Date Picker -->
+        <div class="plan-top-bar">
+          <div class="chip-row" role="group" aria-label="Select date to plan">
+            <button type="button" class="yt-chip active" id="btnDateToday">Today</button>
+            <button type="button" class="yt-chip" id="btnDateTomorrow">Tomorrow</button>
+            <input type="date" id="targetDatePicker" class="yt-date-input" aria-label="Choose date" />
+          </div>
+          <span class="plan-date-label" id="activeTargetDateLabel">Today</span>
+        </div>
+
+        <div class="plan-layout">
+          <!-- Left Column: Hours + Subject-Based Chapter/Task Picker -->
+          <div class="plan-col">
+            <!-- Step 2: Study Hours -->
+            <div class="yt-card">
+              <div class="yt-card-head">
+                <h2 class="yt-card-title">Decide Study Hours</h2>
+                <span class="yt-counter" id="plannerHoursSummary">Not set</span>
+              </div>
+
+              <div class="hours-grid" id="hoursQuickGrid">
+                <button type="button" class="yt-chip hour-chip" data-hours="6">6h</button>
+                <button type="button" class="yt-chip hour-chip" data-hours="8">8h</button>
+                <button type="button" class="yt-chip hour-chip" data-hours="9">9h</button>
+                <button type="button" class="yt-chip hour-chip" data-hours="10">10h</button>
+                <button type="button" class="yt-chip hour-chip" data-hours="11">11h</button>
+                <button type="button" class="yt-chip hour-chip" data-hours="12">12h</button>
+                <button type="button" class="yt-chip hour-chip" data-hours="13">12h+</button>
+              </div>
+
+              <div class="inline-row" style="margin-bottom: 0;">
+                <input type="number" id="customTargetHoursInput" class="yt-input small" min="0.5" max="24" step="0.5" placeholder="Custom hrs" inputmode="decimal" />
+                <button type="button" class="yt-btn" id="saveTargetHoursBtn">Set Target</button>
+                <button type="button" class="yt-btn ghost" id="clearHoursBtn">Clear</button>
+              </div>
+            </div>
+
+            <!-- Step 3: Subject Selector -> Only selected subject's syllabus appears -->
+            <div class="yt-card">
+              <div class="yt-card-head">
+                <h2 class="yt-card-title">Add Targets by Subject</h2>
+                <span class="yt-counter" id="overallProgressText">0 / 73</span>
+              </div>
+
+              <div class="subject-picker-row" id="subjectPickerRow" role="group" aria-label="Choose subject">
+                <button type="button" class="subj-pick-btn" data-subj="botany">Botany</button>
+                <button type="button" class="subj-pick-btn" data-subj="zoology">Zoology</button>
+                <button type="button" class="subj-pick-btn" data-subj="chemistry">Chemistry</button>
+                <button type="button" class="subj-pick-btn" data-subj="physics">Physics</button>
+                <button type="button" class="subj-pick-btn" data-subj="other">Other</button>
+              </div>
+
+              <!-- Prompt when no subject is selected yet -->
+              <p class="empty-msg" id="subjectPromptMsg">
+                Select <strong>Botany</strong>, <strong>Zoology</strong>, <strong>Chemistry</strong>, <strong>Physics</strong>, or <strong>Other</strong> above to pick what to study on this date.
+              </p>
+
+              <!-- Shown when Botany / Zoology / Chemistry / Physics is selected -->
+              <div id="subjectChaptersPanel" hidden>
+                <div class="inline-row" style="margin-top: 12px;">
+                  <input type="search" id="subjectSearchInput" class="yt-input" placeholder="Search chapter..." autocomplete="off" />
+                </div>
+                <div id="subjectChaptersList" class="subject-chapter-list"></div>
+              </div>
+
+              <!-- Shown when Other is selected -->
+              <div id="otherTargetPanel" hidden>
+                <form class="inline-row" id="addOtherTargetForm" style="margin-top: 12px; margin-bottom: 0;">
+                  <input type="text" id="newOtherTargetInput" class="yt-input" placeholder="e.g. Mock Test Analysis, 100 PYQs, Formula Revision..." autocomplete="off" maxlength="140" />
+                  <button type="submit" class="yt-btn primary">Add</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Summary of Targets Planned for Selected Date -->
+          <div class="yt-card">
+            <div class="yt-card-head">
+              <h2 class="yt-card-title">Planned for <span id="plannerTargetDateHeading">Today</span></h2>
+              <span class="yt-counter" id="customTargetsCount">0 items</span>
+            </div>
+
+            <ul class="check-list" id="plannedTargetList"></ul>
+            <p class="empty-msg" id="plannedTargetsEmpty" hidden>
+              Nothing planned for this date yet. Choose a subject on the left to add chapters or tasks.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           3. CALENDAR — SELECT ANY DATE TO VIEW ON HOME OR PLAN
+           ================================================================== -->
+      <section class="page-section" id="section-calendar" hidden aria-label="Calendar">
+        <div class="plan-top-bar">
+          <div class="chip-row">
+            <button type="button" class="yt-chip" id="prevMonthBtn" aria-label="Previous month">‹</button>
+            <span class="cal-month-label" id="calMonthLabel">Month Year</span>
+            <button type="button" class="yt-chip" id="nextMonthBtn" aria-label="Next month">›</button>
+            <button type="button" class="yt-chip" id="calTodayBtn">Today</button>
+          </div>
+          <span class="plan-date-label">🔥 <span id="streakCount">0</span> day streak (9h+)</span>
+        </div>
+
+        <div class="cal-layout">
+          <div class="yt-card">
+            <div class="cal-legend">
+              <span><i class="sw low"></i>&lt; 9h</span>
+              <span><i class="sw mid"></i>9–11h</span>
+              <span><i class="sw high"></i>12+h</span>
+            </div>
+            <div class="cal-weekdays">
+              <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+          </div>
+
+          <div class="yt-card">
+            <div class="yt-card-head">
+              <h2 class="yt-card-title" id="selectedDayTitle">Select a date</h2>
+              <span class="yt-counter" id="selectedDayHours">0h</span>
+            </div>
+            <div id="selectedDayBody" class="day-detail-body"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           4. HISTORY — PAST STUDY LOG (HOURS, COMPLETED CHAPTERS & REVISIONS)
+           ================================================================== -->
+      <section class="page-section" id="section-history" hidden aria-label="Study History">
+        <!-- Stats Summary -->
+        <div class="history-stats">
+          <div class="yt-card stat-box">
+            <span class="mini-label">Days Studied</span>
+            <div class="stat-num" id="histTotalDays">0</div>
+          </div>
+          <div class="yt-card stat-box">
+            <span class="mini-label">Total Hours</span>
+            <div class="stat-num" id="histTotalHours">0h</div>
+          </div>
+          <div class="yt-card stat-box">
+            <span class="mini-label">Syllabus Done</span>
+            <div class="stat-num" id="histSyllabusPct">0%</div>
+          </div>
+          <div class="yt-card stat-box">
+            <span class="mini-label">9h+ Streak</span>
+            <div class="stat-num" id="histStreak">0d</div>
+          </div>
+        </div>
+
+        <!-- Subject Progress Bars -->
+        <div class="yt-card" style="margin-bottom: 16px;">
+          <div class="subj-bars">
+            <div class="subj-bar-item">
+              <div class="subj-bar-top"><span>Biology</span><span id="bioProgressText">0%</span></div>
+              <div class="bar-track"><div class="bar-fill bio" id="bioProgressBar"></div></div>
+            </div>
+            <div class="subj-bar-item">
+              <div class="subj-bar-top"><span>Chemistry</span><span id="chemProgressText">0%</span></div>
+              <div class="bar-track"><div class="bar-fill chem" id="chemProgressBar"></div></div>
+            </div>
+            <div class="subj-bar-item">
+              <div class="subj-bar-top"><span>Physics</span><span id="phyProgressText">0%</span></div>
+              <div class="bar-track"><div class="bar-fill phy" id="phyProgressBar"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filters & Search -->
+        <div class="plan-top-bar">
+          <div class="chip-row" id="historyRangeRow">
+            <button type="button" class="yt-chip active" data-range="all">All Time</button>
+            <button type="button" class="yt-chip" data-range="7">Last 7 Days</button>
+            <button type="button" class="yt-chip" data-range="30">Last 30 Days</button>
+          </div>
+          <input type="search" id="historySearchInput" class="yt-input hist-search" placeholder="Search what you studied..." autocomplete="off" />
+        </div>
+
+        <!-- Timeline -->
+        <div id="historyTimeline" class="history-timeline"></div>
+        <div class="yt-card" id="historyEmpty" hidden>
+          <p class="empty-msg">No study history logged yet. Complete targets or log hours on Home to build your history.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="syllabus.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

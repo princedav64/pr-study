@@ -1,0 +1,15 @@
+{
+  "appId": "com.neettracker.study147",
+  "appName": "NEET 1-4-7 Tracker",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#0f0f0f",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
